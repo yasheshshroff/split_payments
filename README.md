@@ -1,6 +1,8 @@
-# Advanced Payment Simplifier
+# Advanced Payment Simplifier - CLI Version
 
-A Python program that takes a matrix of payments among a group of friends and simplifies the payments by minimizing the number of transactions needed.
+A command-line Python program that takes a matrix of payments among a group of friends and simplifies the payments by minimizing the number of transactions needed.
+
+> **Note**: This is the CLI branch. For the web application version, see the `main` branch or visit the [live web app](https://split-payments.onrender.com).
 
 ## Features
 
