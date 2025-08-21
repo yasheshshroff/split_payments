@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Simplifier - Minimize Friend Transactions{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="text-center mb-4">
+            <h1 class="display-4 fw-bold text-primary mb-3">
+                <i class="bi bi-people-fill me-3"></i>
+                Payment Simplifier
+            </h1>
+            <p class="lead text-muted mb-4">
+                Minimize transactions between friends by calculating optimal debt settlements.
+                Using advanced algorithms with <strong>heapq</strong> and <strong>numpy</strong>.
+            </p>
+            <div class="d-flex justify-content-center gap-3 mb-4">
+                <a href="/example" class="btn btn-outline-primary">
+                    <i class="bi bi-lightbulb me-2"></i>View Example
+                </a>
+                <a href="https://github.com/yasheshshroff/split_payments" target="_blank" class="btn btn-outline-secondary">
+                    <i class="bi bi-github me-2"></i>Source Code
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-calculator me-2"></i>
+                    Enter Payment Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="paymentForm" method="POST" action="/simplify">
+                    <!-- Number of Friends -->
+                    <div class="mb-4">
+                        <label for="numFriends" class="form-label fw-bold">
+                            <i class="bi bi-people me-1"></i>
+                            How many friends are splitting payments?
+                        </label>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <select class="form-control" id="numFriends" name="num_friends" onchange="generateMatrix()">
+                                    <option value="">Select number...</option>
+                                    <option value="2">2 Friends</option>
+                                    <option value="3">3 Friends</option>
+                                    <option value="4">4 Friends</option>
+                                    <option value="5">5 Friends</option>
+                                    <option value="6">6 Friends</option>
+                                    <option value="7">7 Friends</option>
+                                    <option value="8">8 Friends</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Friend Names -->
+                    <div id="namesSection" style="display: none;">
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-person-badge me-2"></i>
+                            Enter Friend Names
+                        </h6>
+                        <div id="nameInputs" class="row mb-4"></div>
+                    </div>
+
+                    <!-- Payment Matrix -->
+                    <div id="matrixSection" style="display: none;">
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-table me-2"></i>
+                            Who owes how much to whom?
+                        </h6>
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Enter the amount each person owes to each other person. 
+                            Leave blank or enter 0 if no money is owed.
+                        </div>
+                        <div class="payment-matrix">
+                            <div id="paymentMatrix"></div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div id="submitSection" style="display: none;" class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-calculator me-2"></i>
+                            Simplify Payments
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- How it Works -->
+        <div class="card mt-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">
+                    <i class="bi bi-gear me-2"></i>
+                    How It Works
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center mb-3">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-1-circle-fill fs-4"></i>
+                        </div>
+                        <h6 class="mt-2">Calculate Net Balances</h6>
+                        <p class="text-muted small">Determine how much each person should pay or receive overall</p>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-2-circle-fill fs-4"></i>
+                        </div>
+                        <h6 class="mt-2">Optimize Matching</h6>
+                        <p class="text-muted small">Use heapq to efficiently match creditors with debtors</p>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-3-circle-fill fs-4"></i>
+                        </div>
+                        <h6 class="mt-2">Minimize Transactions</h6>
+                        <p class="text-muted small">Generate the smallest number of payments needed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let friendNames = [];
+
+function generateMatrix() {
+    const numFriends = parseInt(document.getElementById('numFriends').value);
+    
+    if (numFriends < 2) {
+        document.getElementById('namesSection').style.display = 'none';
+        document.getElementById('matrixSection').style.display = 'none';
+        document.getElementById('submitSection').style.display = 'none';
+        return;
+    }
+
+    generateNameInputs(numFriends);
+    document.getElementById('namesSection').style.display = 'block';
+}
+
+function generateNameInputs(numFriends) {
+    const nameInputsContainer = document.getElementById('nameInputs');
+    nameInputsContainer.innerHTML = '';
+    
+    for (let i = 0; i < numFriends; i++) {
+        const colDiv = document.createElement('div');
+        colDiv.className = 'col-md-6 mb-2';
+        
+        colDiv.innerHTML = `
+            <input type="text" class="form-control" 
+                   name="name_${i}" 
+                   id="name_${i}" 
+                   placeholder="Friend ${i + 1} name" 
+                   onchange="updateMatrix()">
+        `;
+        
+        nameInputsContainer.appendChild(colDiv);
+    }
+    
+    // Add event listeners to all name inputs
+    setTimeout(() => updateMatrix(), 100);
+}
+
+function updateMatrix() {
+    const numFriends = parseInt(document.getElementById('numFriends').value);
+    
+    // Get current names
+    friendNames = [];
+    for (let i = 0; i < numFriends; i++) {
+        const nameInput = document.getElementById(`name_${i}`);
+        const name = nameInput.value.trim() || `Friend ${i + 1}`;
+        friendNames.push(name);
+    }
+    
+    generatePaymentMatrix(numFriends);
+}
+
+function generatePaymentMatrix(numFriends) {
+    const matrixContainer = document.getElementById('paymentMatrix');
+    matrixContainer.innerHTML = '';
+    
+    // Create table
+    const table = document.createElement('table');
+    table.className = 'table table-sm';
+    
+    // Header row
+    const headerRow = document.createElement('tr');
+    headerRow.innerHTML = '<th class="text-center" style="width: 120px;">Owes To →</th>';
+    for (let j = 0; j < numFriends; j++) {
+        const th = document.createElement('th');
+        th.className = 'text-center';
+        th.style.minWidth = '80px';
+        th.innerHTML = `<small><strong>${friendNames[j]}</strong></small>`;
+        headerRow.appendChild(th);
+    }
+    table.appendChild(headerRow);
+    
+    // Data rows
+    for (let i = 0; i < numFriends; i++) {
+        const row = document.createElement('tr');
+        
+        // Row header (payer name)
+        const rowHeader = document.createElement('td');
+        rowHeader.innerHTML = `<small><strong>${friendNames[i]}</strong></small>`;
+        rowHeader.className = 'text-end fw-bold';
+        row.appendChild(rowHeader);
+        
+        // Payment inputs
+        for (let j = 0; j < numFriends; j++) {
+            const cell = document.createElement('td');
+            cell.className = 'text-center';
+            
+            if (i === j) {
+                // Diagonal - person can't owe themselves
+                cell.innerHTML = '<span class="text-muted">—</span>';
+            } else {
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.className = 'form-control matrix-input';
+                input.name = `payment_${i}_${j}`;
+                input.placeholder = '0';
+                input.min = '0';
+                input.step = '0.01';
+                cell.appendChild(input);
+            }
+            
+            row.appendChild(cell);
+        }
+        
+        table.appendChild(row);
+    }
+    
+    matrixContainer.appendChild(table);
+    
+    document.getElementById('matrixSection').style.display = 'block';
+    document.getElementById('submitSection').style.display = 'block';
+}
+
+// Initialize form validation
+document.getElementById('paymentForm').addEventListener('submit', function(e) {
+    const numFriends = parseInt(document.getElementById('numFriends').value);
+    
+    if (numFriends < 2) {
+        e.preventDefault();
+        alert('Please select at least 2 friends.');
+        return false;
+    }
+    
+    // Check if at least one payment is entered
+    const paymentInputs = document.querySelectorAll('input[name^="payment_"]');
+    let hasPayment = false;
+    
+    for (let input of paymentInputs) {
+        if (input.value && parseFloat(input.value) > 0) {
+            hasPayment = true;
+            break;
+        }
+    }
+    
+    if (!hasPayment) {
+        e.preventDefault();
+        alert('Please enter at least one payment amount.');
+        return false;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Results - Simplified Transactions{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="text-center mb-4">
+            <h1 class="display-5 fw-bold text-success mb-3">
+                <i class="bi bi-check-circle-fill me-3"></i>
+                Payment Simplification Complete!
+            </h1>
+            {% if is_example %}
+                <div class="alert alert-info">
+                    <i class="bi bi-lightbulb-fill me-2"></i>
+                    This is a demonstration example with 5 friends showing complex debt relationships.
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Statistics Summary -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-6 mb-3">
+                <div class="stats-card text-center">
+                    <i class="bi bi-arrow-left-right fs-2 mb-2"></i>
+                    <h4 class="mb-0">{{ stats.num_transactions }}</h4>
+                    <small>Transactions</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <div class="stats-card text-center">
+                    <i class="bi bi-currency-dollar fs-2 mb-2"></i>
+                    <h4 class="mb-0">${{ "%.2f"|format(stats.total_amount) }}</h4>
+                    <small>Total Amount</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <div class="stats-card text-center">
+                    <i class="bi bi-graph-down-arrow fs-2 mb-2"></i>
+                    <h4 class="mb-0">{{ "%.0f"|format(stats.reduction_ratio * 100) }}%</h4>
+                    <small>Reduction</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+                <div class="stats-card text-center">
+                    <i class="bi bi-calculator fs-2 mb-2"></i>
+                    <h4 class="mb-0">${{ "%.2f"|format(stats.avg_transaction) }}</h4>
+                    <small>Average</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Net Balances -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-balance-scale me-2"></i>
+                            Net Balances
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% for balance in balance_info %}
+                            <div class="balance-card balance-{{ balance.type }}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ balance.name }}</strong>
+                                    </div>
+                                    <div>
+                                        {% if balance.type == 'receive' %}
+                                            <i class="bi bi-arrow-down-circle-fill text-success me-1"></i>
+                                            <span class="text-success fw-bold">+{{ balance.amount_formatted }}</span>
+                                            <small class="text-muted ms-1">should receive</small>
+                                        {% elif balance.type == 'pay' %}
+                                            <i class="bi bi-arrow-up-circle-fill text-danger me-1"></i>
+                                            <span class="text-danger fw-bold">-{{ balance.amount_formatted }}</span>
+                                            <small class="text-muted ms-1">should pay</small>
+                                        {% else %}
+                                            <i class="bi bi-check-circle-fill text-secondary me-1"></i>
+                                            <span class="text-secondary">{{ balance.amount_formatted }}</span>
+                                            <small class="text-muted ms-1">balanced</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simplified Transactions -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-arrow-left-right me-2"></i>
+                            Simplified Transactions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if transactions %}
+                            {% for transaction in transactions %}
+                                <div class="transaction-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 30px; height: 30px; font-size: 0.8rem;">
+                                                {{ loop.index }}
+                                            </div>
+                                            <div>
+                                                <strong>{{ transaction.payer }}</strong>
+                                                <i class="bi bi-arrow-right mx-2 text-primary"></i>
+                                                <strong>{{ transaction.payee }}</strong>
+                                            </div>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge bg-primary fs-6">{{ transaction.amount_formatted }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted py-4">
+                                <i class="bi bi-check-circle-fill fs-1 text-success mb-3"></i>
+                                <h6>Everyone is Already Balanced!</h6>
+                                <p class="mb-0">No transactions needed - all debts cancel out perfectly.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Original Payment Matrix (Collapsible) -->
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">
+                    <button class="btn btn-link text-decoration-none p-0 fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#originalMatrix">
+                        <i class="bi bi-table me-2"></i>
+                        Original Payment Matrix
+                        <i class="bi bi-chevron-down ms-2"></i>
+                    </button>
+                </h5>
+            </div>
+            <div id="originalMatrix" class="collapse">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center">Owes To →</th>
+                                    {% for friend in friends %}
+                                        <th class="text-center">{{ friend }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i in range(num_friends) %}
+                                    <tr>
+                                        <td class="fw-bold text-end">{{ friends[i] }}</td>
+                                        {% for j in range(num_friends) %}
+                                            <td class="text-center">
+                                                {% if i == j %}
+                                                    <span class="text-muted">—</span>
+                                                {% else %}
+                                                    {% if payment_matrix[i][j] > 0 %}
+                                                        <span class="badge bg-warning">${{ "%.2f"|format(payment_matrix[i][j]) }}</span>
+                                                    {% else %}
+                                                        <span class="text-muted">$0.00</span>
+                                                    {% endif %}
+                                                {% endif %}
+                                            </td>
+                                        {% endfor %}
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="text-center">
+            <a href="/" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left me-2"></i>
+                Calculate Another
+            </a>
+            <a href="/example" class="btn btn-outline-secondary">
+                <i class="bi bi-lightbulb me-2"></i>
+                View Example
+            </a>
+            <button class="btn btn-outline-success" onclick="copyResults()">
+                <i class="bi bi-clipboard me-2"></i>
+                Copy Results
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyResults() {
+    let results = "Payment Simplification Results\\n";
+    results += "=" + "=".repeat(40) + "\\n\\n";
+    
+    // Add net balances
+    results += "Net Balances:\\n";
+    {% for balance in balance_info %}
+        {% if balance.type == 'receive' %}
+            results += "{{ balance.name }}: Should receive {{ balance.amount_formatted }}\\n";
+        {% elif balance.type == 'pay' %}
+            results += "{{ balance.name }}: Should pay {{ balance.amount_formatted }}\\n";
+        {% else %}
+            results += "{{ balance.name }}: Balanced\\n";
+        {% endif %}
+    {% endfor %}
+    
+    results += "\\nSimplified Transactions:\\n";
+    {% if transactions %}
+        {% for transaction in transactions %}
+            results += "{{ loop.index }}. {{ transaction.payer }} pays {{ transaction.payee }}: {{ transaction.amount_formatted }}\\n";
+        {% endfor %}
+        
+        results += "\\nStatistics:\\n";
+        results += "Number of transactions: {{ stats.num_transactions }}\\n";
+        results += "Total amount: ${{ "%.2f"|format(stats.total_amount) }}\\n";
+        results += "Average transaction: ${{ "%.2f"|format(stats.avg_transaction) }}\\n";
+        results += "Reduction ratio: {{ "%.1f"|format(stats.reduction_ratio * 100) }}%\\n";
+    {% else %}
+        results += "No transactions needed - everyone is balanced!\\n";
+    {% endif %}
+    
+    // Copy to clipboard
+    navigator.clipboard.writeText(results).then(function() {
+        // Show success message
+        const button = event.target;
+        const originalHTML = button.innerHTML;
+        button.innerHTML = '<i class="bi bi-check me-2"></i>Copied!';
+        button.classList.remove('btn-outline-success');
+        button.classList.add('btn-success');
+        
+        setTimeout(() => {
+            button.innerHTML = originalHTML;
+            button.classList.remove('btn-success');
+            button.classList.add('btn-outline-success');
+        }, 2000);
+    }).catch(function() {
+        alert('Failed to copy to clipboard. Please try again.');
+    });
+}
+</script>
+{% endblock %}
