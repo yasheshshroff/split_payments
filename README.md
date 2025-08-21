@@ -1,55 +1,66 @@
-# Advanced Payment Simplifier
+# Advanced Payment Simplifier - Web App
 
-A Python program that takes a matrix of payments among a group of friends and simplifies the payments by minimizing the number of transactions needed.
+🌐 **[Live Web Application](https://split-payments.onrender.com)** | 💻 [CLI Version (cli branch)](../../tree/cli)
+
+A modern web application that takes a matrix of payments among a group of friends and simplifies the payments by minimizing the number of transactions needed.
+
+![Payment Simplifier Screenshot](https://img.shields.io/badge/Web%20App-Live-brightgreen)
 
 ## Features
 
-- **Efficient Algorithm**: Uses `heapq` for optimal debt resolution with O(n log n) complexity
-- **NumPy Integration**: Leverages NumPy for fast matrix operations
-- **Solution Validation**: Automatically validates that simplified transactions settle all debts correctly  
-- **Comprehensive Statistics**: Provides detailed statistics about the simplification
-- **Interactive Mode**: User-friendly interactive input mode
-- **Robust Testing**: Includes comprehensive test suite with various scenarios
+### Web Application
+- **📱 Responsive Design**: Modern Bootstrap 5 interface that works on all devices
+- **🎯 Dynamic Input**: Interactive payment matrix that updates as you type
+- **📊 Beautiful Results**: Visual display of net balances and simplified transactions
+- **📋 Copy Results**: One-click copy to clipboard functionality
+- **🔗 API Endpoint**: RESTful API for programmatic access
+- **⚡ Real-time Validation**: Instant feedback and error handling
 
-## Installation
+### Algorithm
+- **🚀 Efficient Algorithm**: Uses `heapq` for optimal debt resolution with O(n log n) complexity
+- **🧮 NumPy Integration**: Leverages NumPy for fast matrix operations
+- **✅ Solution Validation**: Automatically validates that simplified transactions settle all debts correctly  
+- **📈 Comprehensive Statistics**: Provides detailed statistics about the simplification
 
-This project uses `uv` for dependency management. Make sure you have `uv` installed.
+## 🌐 Live Demo
+
+Try the live web application: **[https://split-payments.onrender.com](https://split-payments.onrender.com)**
+
+## 🚀 Quick Start
+
+### Option 1: Use the Web App (Recommended)
+Simply visit [https://split-payments.onrender.com](https://split-payments.onrender.com) - no installation required!
+
+### Option 2: Run Locally
 
 ```bash
-# Clone or create the project directory
-mkdir Debt && cd Debt
+# Clone the repository
+git clone https://github.com/yasheshshroff/split_payments.git
+cd split_payments
 
-# Initialize with uv (if starting fresh)
-uv init
+# Install dependencies
+uv sync
 
-# Add dependencies
-uv add numpy
+# Run the web application
+PORT=8080 uv run python app.py
 
-# The project is ready to use!
+# Visit http://localhost:8080
 ```
 
-## Usage
+### Option 3: Deploy Your Own
 
-### Basic Usage (Example Mode)
+Deploy to your preferred platform:
 
+#### Deploy to Railway
+[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/template/your-template)
+
+#### Deploy to Render  
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
+
+#### Deploy to Heroku
 ```bash
-uv run python debt/payment_simplifier.py
-```
-
-This runs a predefined example with 5 friends showing complex debt relationships.
-
-### Interactive Mode
-
-```bash
-uv run python debt/payment_simplifier.py --interactive
-```
-
-This mode allows you to input your own payment matrix interactively.
-
-### Running Tests
-
-```bash
-uv run python test_payment_simplifier.py
+heroku create your-app-name
+git push heroku main
 ```
 
 ## How It Works
@@ -128,18 +139,107 @@ Reduction ratio: 33.33%
 5. **Large Group**: 6+ people with random debt patterns
 6. **Precision Handling**: Floating-point precision edge cases
 
-## Project Structure
+## 🏗️ Project Structure
 
 ```
-Debt/
+split_payments/
+├── app.py                       # Flask web application
 ├── debt/
-│   └── payment_simplifier.py    # Main implementation
-├── test_payment_simplifier.py   # Comprehensive test suite
-├── README.md                    # This file
-├── pyproject.toml              # uv configuration
-└── .venv/                      # Virtual environment
+│   └── payment_simplifier.py   # Core algorithm implementation
+├── templates/                   # HTML templates
+│   ├── base.html               # Base template with styling
+│   ├── index.html              # Main input form
+│   ├── results.html            # Results display
+│   └── error.html              # Error page
+├── gunicorn.conf.py            # Production server config
+├── Procfile                    # Heroku deployment
+├── render.yaml                 # Render deployment
+├── railway.toml               # Railway deployment
+├── pyproject.toml             # Dependencies
+└── README.md                  # This file
 ```
 
-## Contributing
+## 🔌 API Usage
 
-Feel free to add more test cases, improve the algorithm, or enhance the user interface. The code is well-documented and modular for easy extension.
+The web application also provides a REST API endpoint:
+
+```bash
+# POST /api/simplify
+curl -X POST https://split-payments.onrender.com/api/simplify \
+  -H "Content-Type: application/json" \
+  -d '{
+    "friends": ["Alice", "Bob", "Charlie"],
+    "payments": [
+      [0, 20, 10],
+      [0, 0, 15],
+      [0, 0, 0]
+    ]
+  }'
+```
+
+**Response:**
+```json
+{
+  "transactions": [
+    {"payer": "Alice", "payee": "Charlie", "amount": 25.0},
+    {"payer": "Alice", "payee": "Bob", "amount": 5.0}
+  ],
+  "statistics": {
+    "num_transactions": 2,
+    "total_amount": 30.0,
+    "avg_transaction": 15.0,
+    "reduction_ratio": 0.67
+  },
+  "validation_passed": true
+}
+```
+
+## 🌟 Screenshots
+
+### Input Form
+Clean, intuitive interface for entering friend names and payment amounts.
+
+### Results Display
+Beautiful visualization of net balances and simplified transactions with statistics.
+
+### Mobile Responsive
+Fully responsive design that works perfectly on phones and tablets.
+
+## 🤝 Contributing
+
+We welcome contributions! Here are some ways to help:
+
+- 🐛 **Report bugs** by opening an issue
+- 💡 **Suggest features** for the web interface
+- 🎨 **Improve the UI/UX** with better styling
+- ⚡ **Optimize the algorithm** for better performance
+- 📖 **Improve documentation** and examples
+- 🧪 **Add more test cases** for edge scenarios
+
+### Development Setup
+
+```bash
+# Clone the repo
+git clone https://github.com/yasheshshroff/split_payments.git
+cd split_payments
+
+# Create virtual environment
+uv sync
+
+# Run in development mode
+FLASK_ENV=development PORT=8080 uv run python app.py
+```
+
+## 📄 License
+
+MIT License - feel free to use this project for any purpose.
+
+## ❤️ Author
+
+Made with love by [Yashesh Shroff](https://github.com/yasheshshroff)
+
+---
+
+⭐ **Star this repo** if you found it helpful!
+
+🔗 **Share it** with friends who need to split payments!
